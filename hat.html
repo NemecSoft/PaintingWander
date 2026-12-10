@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>草帽 · 画中漫游 PaintingWander</title>
+    <style>
+      :root {
+        --ink: #e8e3d4;
+        --dim: #9aa6c4;
+        --gold: #edc87a;
+        --line: rgba(232, 227, 212, 0.16);
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; margin: 0; overflow: hidden; }
+      body {
+        background:
+          radial-gradient(1200px 700px at 62% 32%, #1b2b60 0%, #101b43 42%, #070d24 100%);
+        color: var(--ink);
+        font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      }
+      /* 星点：纯 CSS，避免为了背景再拉一套星空着色器 */
+      .stars {
+        position: fixed; inset: 0; pointer-events: none; opacity: .55;
+        background-image:
+          radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 78% 12%, #ffe9a8 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 34% 72%, #cfe0ff 50%, transparent 51%),
+          radial-gradient(1px 1px at 88% 64%, #fff 50%, transparent 51%),
+          radial-gradient(1.2px 1.2px at 56% 88%, #fff 50%, transparent 51%),
+          radial-gradient(1px 1px at 22% 48%, #ffe9a8 50%, transparent 51%);
+      }
+      #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+      #gl.dragging { cursor: grabbing; }
+
+      .title {
+        position: fixed; top: 34px; left: 40px; pointer-events: none;
+      }
+      .title .eyebrow {
+        font-size: 11px; letter-spacing: .28em; color: var(--gold);
+        text-transform: uppercase; margin-bottom: 12px;
+      }
+      .title h1 {
+        margin: 0; font-size: 40px; font-weight: 600; letter-spacing: .06em;
+        line-height: 1.1; font-family: Georgia, "Songti SC", serif;
+      }
+      .title .sub {
+        margin-top: 10px; font-size: 13px; color: var(--dim); letter-spacing: .04em;
+      }
+
+      .info {
+        position: fixed; top: 34px; right: 40px; width: 244px;
+        border: 1px solid var(--line); border-radius: 10px;
+        background: rgba(9, 16, 40, .48); backdrop-filter: blur(10px);
+        padding: 18px 20px; font-size: 12px; line-height: 1.9;
+      }
+      .info h2 {
+        margin: 0 0 10px; font-size: 11px; letter-spacing: .2em;
+        color: var(--gold); font-weight: 600;
+      }
+      .info dl { margin: 0; display: grid; grid-template-columns: 68px 1fr; gap: 2px 10px; }
+      .info dt { color: var(--dim); }
+      .info dd { margin: 0; color: var(--ink); }
+      .info .note { margin: 12px 0 0; color: var(--dim); line-height: 1.7; }
+
+      .controls {
+        position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%);
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+        flex-wrap: wrap; width: max-content; max-width: calc(100vw - 40px);
+        border: 1px solid var(--line); border-radius: 18px;
+        background: rgba(9, 16, 40, .58); backdrop-filter: blur(10px);
+        padding: 7px 10px; font-size: 12px;
+      }
+      .controls button {
+        appearance: none; border: 1px solid transparent; border-radius: 999px;
+        background: transparent; color: var(--ink); padding: 7px 12px;
+        font: inherit; white-space: nowrap; flex: none; cursor: pointer; transition: .18s;
+      }
+      .controls button:hover { background: rgba(237, 200, 122, .14); }
+      .controls button.on { border-color: rgba(237, 200, 122, .55); color: var(--gold); }
+      .controls .sep { width: 1px; height: 18px; background: var(--line); }
+      .controls .hint { color: var(--dim); padding: 0 10px; white-space: nowrap; }
+
+      .method {
+        position: fixed; left: 50%; bottom: 196px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+        width: max-content; max-width: calc(100vw - 40px);
+      }
+      .method button {
+        appearance: none; border: 1px solid var(--line); border-radius: 999px;
+        background: rgba(9, 16, 40, .5); backdrop-filter: blur(8px);
+        color: var(--dim); padding: 5px 12px; font: inherit; font-size: 11px;
+        white-space: nowrap; flex: none; cursor: pointer; transition: .18s;
+      }
+      .method button:hover { color: var(--ink); }
+      .method button.on { border-color: rgba(237, 200, 122, .55); color: var(--gold); }
+
+      .guofeng {
+        position: fixed; left: 50%; bottom: 160px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+        width: max-content; max-width: calc(100vw - 40px);
+      }
+      .guofeng button {
+        appearance: none; border: 1px solid var(--line); border-radius: 999px;
+        background: rgba(9, 16, 40, .5); backdrop-filter: blur(8px);
+        color: var(--dim); padding: 5px 12px; font: inherit; font-size: 11px;
+        white-space: nowrap; flex: none; cursor: pointer; transition: .18s;
+      }
+      .guofeng button:hover { color: var(--ink); }
+      .guofeng button.on { border-color: rgba(237, 200, 122, .55); color: var(--gold); }
+
+      .strokes {
+        position: fixed; left: 50%; bottom: 124px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+        width: max-content; max-width: calc(100vw - 40px);
+      }
+      .strokes button {
+        appearance: none; border: 1px solid var(--line); border-radius: 999px;
+        background: rgba(9, 16, 40, .5); backdrop-filter: blur(8px);
+        color: var(--dim); padding: 5px 12px; font: inherit; font-size: 11px;
+        white-space: nowrap; flex: none; cursor: pointer; transition: .18s;
+      }
+      .strokes button:hover { color: var(--ink); }
+      .strokes button.on { border-color: rgba(237, 200, 122, .55); color: var(--gold); }
+
+      .styles {
+        position: fixed; left: 50%; bottom: 88px; transform: translateX(-50%);
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center;
+        width: max-content; max-width: calc(100vw - 40px);
+      }
+      .styles-label { color: var(--dim); font-size: 11px; letter-spacing: .2em; padding: 0 8px; }
+      .styles button {
+        appearance: none; border: 1px solid var(--line); border-radius: 999px;
+        background: rgba(9, 16, 40, .5); backdrop-filter: blur(8px);
+        color: var(--dim); padding: 5px 12px; font: inherit; font-size: 11px;
+        white-space: nowrap; flex: none; cursor: pointer; transition: .18s;
+      }
+      .styles button:hover { color: var(--ink); }
+      .styles button.on { border-color: rgba(237, 200, 122, .55); color: var(--gold); }
+
+      #fatal {
+        position: fixed; inset: 0; display: none; place-items: center;
+        background: #070d24; color: var(--ink); font-size: 15px; padding: 40px; text-align: center;
+      }
+      @media (max-width: 760px) {
+        .title { top: 22px; left: 22px; }
+        .title h1 { font-size: 30px; }
+        .info { display: none; }
+        .controls { bottom: 18px; flex-wrap: wrap; justify-content: center; width: calc(100% - 28px); }
+        .controls .hint { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stars"></div>
+    <canvas id="gl"></canvas>
+
+    <div class="title">
+      <div class="eyebrow">画中漫游 · 物件档案</div>
+      <h1>草帽</h1>
+      <div class="sub">The Straw Hat — 骑手头上那顶，从游戏里单独取出来</div>
+    </div>
+
+    <div class="info">
+      <h2>物件信息</h2>
+      <dl>
+        <dt>部件</dt><dd>帽檐 · 帽冠 · 帽带</dd>
+        <dt>着色</dt><dd id="shader-label">FIGURE 笔触</dd>
+        <dt>来源</dt><dd>src/ride/bike.js</dd>
+        <dt>几何</dt><dd id="geo-count">—</dd>
+      </dl>
+      <p class="note">和骑手、房屋、麦田共用同一套笔触语言——这顶帽子的每一笔，都是代码算出来的，没有模型文件。</p>
+    </div>
+
+    <div class="controls">
+      <span class="hint">拖拽旋转 · 滚轮缩放</span>
+      <span class="sep"></span>
+      <button id="btn-spin" class="on" type="button">自动旋转</button>
+      <button id="btn-front" type="button">正面</button>
+      <button id="btn-side" type="button">侧面</button>
+      <button id="btn-top" type="button">俯视</button>
+      <button id="btn-reset" type="button">复位</button>
+      <span class="sep"></span>
+      <button id="mat-brush" class="on" type="button" data-mat="brush">笔触</button>
+      <button id="mat-plain" type="button" data-mat="plain">无材质</button>
+      <button id="mat-wire" type="button" data-mat="wire">线框</button>
+      <button id="mat-metal" type="button" data-mat="metal">换材质</button>
+    </div>
+
+    <div class="method">
+      <span class="styles-label">笔触做法</span>
+      <button type="button" class="on" data-method="calc">算的 · 本项目</button>
+      <button type="button" data-method="print">印的 · 星夜套件</button>
+    </div>
+
+    <div class="guofeng">
+      <span class="styles-label">国风笔法</span>
+      <button type="button" class="on" data-fx="0">原笔</button>
+      <button type="button" data-fx="1">枯笔</button>
+      <button type="button" data-fx="2">涩笔</button>
+      <button type="button" data-fx="3">飞白</button>
+      <button type="button" data-fx="4">金石</button>
+    </div>
+
+    <div class="strokes">
+      <span class="styles-label">笔触类型</span>
+      <button type="button" class="on" data-kind="14">人物</button>
+      <button type="button" data-kind="0">通用</button>
+      <button type="button" data-kind="3">卵石</button>
+      <button type="button" data-kind="2">瓦片</button>
+      <button type="button" data-kind="5">草</button>
+      <button type="button" data-kind="6">麦浪</button>
+      <button type="button" data-kind="8">柏树</button>
+      <button type="button" data-kind="9">阔叶</button>
+      <button type="button" data-kind="19">水波</button>
+    </div>
+
+    <div class="styles">
+      <span class="styles-label">上色</span>
+      <button type="button" class="on" data-style="original">原作</button>
+      <button type="button" data-style="cel">赛璐璐</button>
+      <button type="button" data-style="ink1">彩墨</button>
+      <button type="button" data-style="ink2">淡墨</button>
+      <button type="button" data-style="ink3">青绿</button>
+    </div>
+
+    <div id="fatal"></div>
+    <script type="module" src="./src/hat-showcase.js"></script>
+  </body>
+</html>
