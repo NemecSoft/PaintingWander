@@ -2298,3 +2298,324 @@ kbd {
     padding: 0 0 0 0.5em;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════════════
+   唐伯虎风：中式卷轴首页。这一套只在 engine=tangyin 时生效，
+   上面那套深色墙 + 金色油画框 + 金色按钮是梵高引擎的，本画一律不套。
+   ══════════════════════════════════════════════════════════════════════ */
+body.tangyin-mode {
+  background: #f4e6c4;
+}
+body.tangyin-mode #gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.8vh, 20px);
+  padding: 3vh 4vw;
+  box-sizing: border-box;
+  background:
+    radial-gradient(80% 60% at 50% 40%, #fbf3de 0%, #f2e2bd 62%, #e8d3a5 100%),
+    #f4e6c4;
+}
+body.tangyin-mode #wall,
+body.tangyin-mode #frame,
+body.tangyin-mode #frame-lip,
+body.tangyin-mode #frame-shadow,
+body.tangyin-mode #handle,
+body.tangyin-mode #hud,
+body.tangyin-mode #portal,
+body.tangyin-mode .ty-paper {
+  display: none !important;
+}
+/* 卷轴：上下木轴 + 宣纸裱边，画心是唐寅系真画 */
+.ty-scroll {
+  position: relative;
+  order: 1;
+  width: min(58vw, 460px);
+  padding: 16px 18px;
+  background: linear-gradient(#f3e5c5, #e8d5ab);
+  border: 1px solid #b79a63;
+  box-shadow:
+    0 16px 40px #6b4d2733,
+    inset 0 0 0 6px #fbf2d8;
+}
+.ty-scroll::before,
+.ty-scroll::after {
+  content: "";
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  height: 15px;
+  border-radius: 8px;
+  background: linear-gradient(#6d4423, #b9824a 42%, #75502c);
+  box-shadow: 0 2px 7px #3d271633;
+}
+.ty-scroll::before {
+  top: -9px;
+}
+.ty-scroll::after {
+  bottom: -9px;
+}
+.ty-scroll img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #8a6a3e88;
+}
+/* 题款与朱印 */
+.ty-seal {
+  position: absolute;
+  right: 6vw;
+  top: 12vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+.ty-inscription {
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.4vh, 26px);
+  letter-spacing: 0.34em;
+  color: #3b3327;
+}
+.ty-stamp {
+  font-family: var(--serif);
+  font-size: 12px;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-align: center;
+  color: #fff3e2;
+  background: #a5301e;
+  border: 2px solid #a5301e;
+  border-radius: 2px;
+  padding: 6px 5px;
+  box-shadow: 0 2px 8px #7a231833;
+}
+/* 铭牌、选画条：从暗底金字改成宣纸墨字 */
+body.tangyin-mode #plaque {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  width: auto !important;
+  order: 2;
+}
+body.tangyin-mode #plaque h1 {
+  color: #3a3024;
+  text-shadow: none;
+  text-transform: none;
+}
+body.tangyin-mode #plaque h1 .latin {
+  color: #7a6647;
+  letter-spacing: 0.08em;
+}
+body.tangyin-mode #plaque .sub {
+  color: #6b5b45;
+}
+body.tangyin-mode #enter {
+  color: #fff6e2;
+  background: #8c2f22;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px #d8a06a,
+    0 6px 20px #7a3a2255;
+  animation: none;
+  letter-spacing: 0.2em;
+}
+body.tangyin-mode #painting-picker {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: auto !important;
+  order: 3;
+}
+body.tangyin-mode .painting-chip {
+  color: #4a3c2b;
+  background: #fffaf0cc;
+  border-color: #b79a63;
+}
+body.tangyin-mode .painting-chip[aria-current="true"] {
+  color: #fff6e2;
+  background: #8c2f22;
+  border-color: #8c2f22;
+}
+body.tangyin-mode .picker-note {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: 78vw;
+  text-align: center;
+  color: #6b5b45;
+  border-left: 0;
+  border-bottom: 1px solid #b79a63;
+  padding: 0 0 0.4em;
+  order: 4;
+}
+/* 进卷之后：状态牌 + 回卷按钮。没做的东西只在这里说明，不塞进画面冒充 */
+.ty-status {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  max-width: min(420px, 70vw);
+  padding: 14px 18px;
+  background: #fbf2dce8;
+  border: 1px solid #b79a63;
+  color: #3b3327;
+  font: 13px/1.7 var(--sans);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: 0.5s;
+  z-index: 60;
+}
+.ty-status.on {
+  opacity: 1;
+  transform: none;
+}
+.ty-status strong {
+  display: block;
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+.ty-status span {
+  display: block;
+}
+.ty-status em {
+  display: block;
+  margin-top: 8px;
+  color: #8a6a3e;
+  font-style: normal;
+}
+.ty-back {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  font: 500 13px/1 var(--sans);
+  letter-spacing: 0.12em;
+  color: #fff6e2;
+  background: #8c2f22;
+  border: 1px solid #d8a06a;
+  border-radius: 2px;
+  padding: 0.85em 1.3em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.5s;
+}
+.ty-back.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* 「尋句」玩法的三张笺：本套自己的 UI，不含任何旧 HUD 元素 */
+.ty-gather {
+  position: fixed;
+  right: 24px;
+  top: 24px;
+  z-index: 60;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 8px 14px;
+  background: #fbf2dce8;
+  border: 1px solid #b79a63;
+  color: #5b4a33;
+  font: 13px/1 var(--serif);
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.5s;
+}
+.ty-gather.on {
+  opacity: 1;
+}
+.ty-gather strong {
+  font-size: 20px;
+  color: #8c2f22;
+}
+.ty-poem {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  z-index: 61;
+  transform: translate(-50%, -46%) translateY(10px);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  background: #fdf6e4f2;
+  border: 1px solid #b79a63;
+  box-shadow: 0 12px 34px #5b45263d, inset 0 0 0 4px #fffaf0;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.55s;
+}
+.ty-poem.on {
+  opacity: 1;
+  transform: translate(-50%, -46%);
+}
+.ty-poem-text {
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+  font-size: clamp(18px, 2.6vh, 27px);
+  line-height: 1.9;
+  letter-spacing: 0.16em;
+  color: #2f281d;
+}
+.ty-poem-label {
+  writing-mode: vertical-rl;
+  font: 12px/1 var(--serif);
+  letter-spacing: 0.3em;
+  color: #fff3e2;
+  background: #a5301e;
+  padding: 8px 5px;
+}
+.ty-poem-hint {
+  writing-mode: vertical-rl;
+  font: 11px/1 var(--sans);
+  letter-spacing: 0.16em;
+  color: #8a6a3e;
+}
+.ty-talk {
+  position: fixed;
+  left: 50%;
+  bottom: 13vh;
+  z-index: 61;
+  transform: translateX(-50%) translateY(10px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #fdf6e4f2;
+  border: 1px solid #b79a63;
+  color: #3b3327;
+  font: 14px/1.6 var(--serif);
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.45s;
+}
+.ty-talk.on {
+  opacity: 1;
+  transform: translateX(-50%);
+}
+.ty-talk-name {
+  color: #fff3e2;
+  background: #8c2f22;
+  padding: 5px 8px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}

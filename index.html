@@ -35,10 +35,10 @@
 
     <link rel="stylesheet" href="./css/app.css" />
     <!--
-      入口只有一个模块。它自己是 ESM，内部用相对路径拉 src/ 下的各个模块；
-      没有打包步骤，改完刷新就生效。
+      底层入口：按当前画作声明的 engine 装载对应的世界构建器。
+      梵高只是其中一个构建器，唐伯虎风走完全独立的一套。没有打包步骤，改完刷新就生效。
     -->
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="./src/boot.js"></script>
   </head>
   <body>
     <!-- 3D 画布：游戏本体全画在这一张上 -->
